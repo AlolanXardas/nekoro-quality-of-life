@@ -75,6 +75,10 @@
     // "Durability: 120 / 250" on every item that can break, coloured from green to red
     "durability": true,
     // dyed items show their colour instead of just "Dyed"
-    "dye_color": true
+    "dye_color": true,
+    // without Shift, the tooltip hides the mod's name, creative tab names and the lines below; Shift shows everything
+    "shift_for_more": true,
+    // translation keys of lines shown only with Shift ("*" stands for any text)
+    "shift_only": ["cobblemon.item_class.*", "cobblemon.tooltip.see_more_info", "item.cobblemon.*.tooltip"]
   }
 }

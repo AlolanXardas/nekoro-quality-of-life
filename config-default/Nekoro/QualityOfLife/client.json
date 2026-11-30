@@ -2,11 +2,11 @@
 {
   "toasts": {
     // the tutorial hints at the start (how to move, punch trees, open the inventory...)
-    "hide_tutorials": false,
+    "hide_tutorials": true,
     // "Advancement Made!" popups (advancements still show in chat)
-    "hide_advancements": false,
+    "hide_advancements": true,
     // "New Recipes Unlocked!" popups
-    "hide_recipes": false,
+    "hide_recipes": true,
     // other popups by their Java class, e.g. "com.cobblemon.mod.common.client.gui.toast.CobblemonToast"
     "hide_classes": [],
     // show the text of popups from "hide_classes" in chat instead (each text at most once every 5 minutes)
@@ -15,15 +15,15 @@
   "warnings": {
     // no "Experimental Settings" question when creating a world with mod dimensions or world settings, and no
     // backup question when opening such a world. The backup question for very old customized worlds stays.
-    "skip_experimental_world": false,
+    "skip_experimental_world": true,
     // no "Chat messages can't be verified" popup when joining a server
-    "hide_chat_warning": false,
+    "hide_chat_warning": true,
     // no warning screen before the multiplayer menu
-    "skip_multiplayer_warning": false
+    "skip_multiplayer_warning": true
   },
   // hides the green recipe book button; recipes are in JEI or similar mods.
   // Also skips building the recipe book at login, which saves time in big modpacks.
-  "hide_recipe_book": false,
+  "hide_recipe_book": true,
   // stop at once when you let go of the movement keys while flying in creative
   "no_creative_drift": true,
   // climb down ladders and vines faster while looking down (sneak to stop as usual)
@@ -75,6 +75,54 @@
     // "Durability: 120 / 250" on every item that can break, coloured from green to red
     "durability": true,
     // dyed items show their colour instead of just "Dyed"
-    "dye_color": true
+    "dye_color": true,
+    // without Shift, the tooltip hides the mod's name, creative tab names and the lines below; Shift shows everything
+    "shift_for_more": true,
+    // translation keys of lines shown only with Shift ("*" stands for any text)
+    "shift_only": ["cobblemon.item_class.*", "cobblemon.tooltip.see_more_info", "item.cobblemon.*.tooltip"]
+  },
+  "enchanted_books": {
+    // the enchantment's name over the book in a slot, with the level below it;
+    // books with several enchantments switch between them
+    "labels": true,
+    // "name": the name in the game's language, "id": the enchantment id (fire_aspect), the same in every language
+    "name_from": "name",
+    // the whole name in one line, scrolling when it is longer than the slot;
+    // false: a short name instead (two_lines and letters below)
+    "scroll": true,
+    // scrolling speed in pixels per second, and the pause at its start and end
+    "scroll_speed": 12,
+    "scroll_pause_seconds": 1,
+    // short name in two lines: first and last word ("Fire" / "Aspect"); a single word stays in one line,
+    // cut at the edge; false: one line ("F.Aspect")
+    "two_lines": true,
+    // all letters in capitals (FIRE / ASPECT)
+    "uppercase": false,
+    // the book's cover in a colour of its enchantment
+    "colors": true,
+    // short name: most letters per line (cut where the slot ends, even below the limit); 0 = as many as fit
+    "letters": 5,
+    // "center" or "left"
+    "align": "center",
+    // text size: 1 = normal, 0.5 = half
+    "label_size": 0.5,
+    "level_size": 0.5,
+    // a black outline around the text instead of the shadow, readable on every cover
+    "outline": true,
+    // text colours: normal ("cover" = a light shade of the cover colour, or e.g. "#FFFF55" for yellow),
+    // at the enchantment's highest level, and curses
+    "text_color": "cover",
+    "max_level_text_color": "#FFAA00",
+    "curse_text_color": "#FF5555",
+    // books with several enchantments: seconds for each (longer while a name scrolls)
+    "switch_seconds": 1.5,
+    // levels as I, II, III instead of 1, 2, 3
+    "roman_levels": false,
+    // every curse shows this text, and its book this cover colour
+    "curse_label": "Curse",
+    "curse_color": "#C0302A",
+    // own text or colour for an enchantment, e.g. "minecraft:fire_protection": "Fire|Prot" (| starts a new line) / "#FF8800"
+    "own_labels": {},
+    "own_colors": {}
   }
 }

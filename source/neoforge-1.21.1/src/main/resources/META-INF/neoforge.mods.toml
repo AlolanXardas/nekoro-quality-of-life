@@ -6,6 +6,8 @@ license = "MIT"
     modId = "nekoroqualityoflife"
     version = "${version}"
     displayName = "Nekoro Quality of Life"
+    logoFile = "assets/nekoroqualityoflife/icon.png"
+    logoBlur = false
     authors = "Alolan Xardas"
     description = '''
 Small quality of life changes in config files: switch single enchantments on and off (Fortune and Silk Touch on one tool), hide toasts or move them to chat, unlock all recipes, hide the recipe book, auto walk, double doors, faster ladders, no creative drift, instant XP pickup, inventory sorting and transfer buttons, mouse shortcuts in inventories, refilling the item in hand, a hotbar swap key, cleaner tooltips, a Brightness slider up to fullbright, a short F3 screen, borderless fullscreen and a searchable Key Binds screen.

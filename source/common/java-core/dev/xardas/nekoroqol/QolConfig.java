@@ -56,6 +56,31 @@ public final class QolConfig {
     public final String maxLevelColor;
     public final boolean tooltipDurability;
     public final boolean tooltipDyeColor;
+    public final boolean shiftForMore;
+    public final List<String> shiftOnly;
+    public final boolean bookLabels;
+    public final boolean bookColors;
+    public final int bookLetters;
+    public final double bookLabelScale;
+    public final double bookLevelScale;
+    public final long bookCycleMs;
+    public final boolean bookRomanLevels;
+    public final String bookCurseLabel;
+    public final int bookCurseColor;
+    public final boolean bookTwoLines;
+    public final boolean bookFromName;
+    public final boolean bookOutline;
+    public final int bookTextColor;
+    public final boolean bookTextFromCover;
+    public final boolean bookUppercase;
+    public final boolean bookCentered;
+    public final boolean bookScroll;
+    public final double bookScrollSpeed;
+    public final long bookScrollPauseMs;
+    public final int bookMaxTextColor;
+    public final int bookCurseTextColor;
+    public final java.util.Map<String, String> bookLabelOverrides;
+    public final java.util.Map<String, Integer> bookColorOverrides;
 
     private QolConfig(JsonObject common, JsonObject client) {
         toggleEnchantments = JsonFile.bool(common, "toggle_enchantments", true);
@@ -104,6 +129,48 @@ public final class QolConfig {
         maxLevelColor = JsonFile.string(tooltips, "max_level_color", "gold");
         tooltipDurability = JsonFile.bool(tooltips, "durability", true);
         tooltipDyeColor = JsonFile.bool(tooltips, "dye_color", true);
+        shiftForMore = JsonFile.bool(tooltips, "shift_for_more", true);
+        shiftOnly = tooltips.has("shift_only") ? JsonFile.strings(tooltips, "shift_only")
+                : List.of("cobblemon.item_class.*", "cobblemon.tooltip.see_more_info", "item.cobblemon.*.tooltip");
+
+        JsonObject books = JsonFile.obj(client, "enchanted_books");
+        bookLabels = JsonFile.bool(books, "labels", true);
+        bookColors = JsonFile.bool(books, "colors", true);
+        bookLetters = Math.max(0, Math.min(20, JsonFile.integer(books, "letters", 5)));
+        bookLabelScale = Math.max(0.25, Math.min(1.0, JsonFile.number(books, "label_size", 0.5)));
+        bookLevelScale = Math.max(0.25, Math.min(1.0, JsonFile.number(books, "level_size", 0.5)));
+        bookTwoLines = JsonFile.bool(books, "two_lines", true);
+        bookFromName = !"id".equals(JsonFile.string(books, "name_from", "name"));
+        bookUppercase = JsonFile.bool(books, "uppercase", false);
+        bookCentered = !"left".equals(JsonFile.string(books, "align", "center"));
+        bookScroll = JsonFile.bool(books, "scroll", true);
+        bookScrollSpeed = Math.max(1, Math.min(200, JsonFile.number(books, "scroll_speed", 12)));
+        bookScrollPauseMs = Math.round(Math.max(0, Math.min(10, JsonFile.number(books, "scroll_pause_seconds", 1))) * 1000);
+        bookOutline = JsonFile.bool(books, "outline", true);
+        String textColor = JsonFile.string(books, "text_color", "cover");
+        bookTextFromCover = "cover".equalsIgnoreCase(textColor);
+        bookTextColor = bookTextFromCover ? 0xFFFFFF : hex(textColor, 0xFFFFFF);
+        bookMaxTextColor = hex(JsonFile.string(books, "max_level_text_color", "#FFAA00"), 0xFFAA00);
+        bookCurseTextColor = hex(JsonFile.string(books, "curse_text_color", "#FF5555"), 0xFF5555);
+        bookCycleMs = Math.round(Math.max(0.2, JsonFile.number(books, "switch_seconds", 1.5)) * 1000);
+        bookRomanLevels = JsonFile.bool(books, "roman_levels", false);
+        bookCurseLabel = JsonFile.string(books, "curse_label", "Curse");
+        bookCurseColor = hex(JsonFile.string(books, "curse_color", "#C0302A"), 0xC0302A);
+        java.util.Map<String, String> ownLabels = new java.util.HashMap<>();
+        JsonFile.obj(books, "own_labels").entrySet().forEach(e -> ownLabels.put(e.getKey(), e.getValue().getAsString()));
+        bookLabelOverrides = java.util.Map.copyOf(ownLabels);
+        java.util.Map<String, Integer> ownColors = new java.util.HashMap<>();
+        JsonFile.obj(books, "own_colors").entrySet().forEach(e -> ownColors.put(e.getKey(), hex(e.getValue().getAsString(), 0xFFFFFF)));
+        bookColorOverrides = java.util.Map.copyOf(ownColors);
+    }
+
+    private static int hex(String value, int fallback) {
+        try {
+            return Integer.parseInt(value.startsWith("#") ? value.substring(1) : value, 16) & 0xFFFFFF;
+        } catch (NumberFormatException e) {
+            NekoroQol.LOGGER.warn("\"{}\" in client.json is not a colour like \"#FF8800\"", value);
+            return fallback;
+        }
     }
 
     private static List<SortOrder.Category> categories(List<String> names) {
@@ -241,7 +308,55 @@ public final class QolConfig {
                 // "Durability: 120 / 250" on every item that can break, coloured from green to red
                 "durability": true,
                 // dyed items show their colour instead of just "Dyed"
-                "dye_color": true
+                "dye_color": true,
+                // without Shift, the tooltip hides the mod's name, creative tab names and the lines below; Shift shows everything
+                "shift_for_more": true,
+                // translation keys of lines shown only with Shift ("*" stands for any text)
+                "shift_only": ["cobblemon.item_class.*", "cobblemon.tooltip.see_more_info", "item.cobblemon.*.tooltip"]
+              },
+              "enchanted_books": {
+                // the enchantment's name over the book in a slot, with the level below it;
+                // books with several enchantments switch between them
+                "labels": true,
+                // "name": the name in the game's language, "id": the enchantment id (fire_aspect), the same in every language
+                "name_from": "name",
+                // the whole name in one line, scrolling when it is longer than the slot;
+                // false: a short name instead (two_lines and letters below)
+                "scroll": true,
+                // scrolling speed in pixels per second, and the pause at its start and end
+                "scroll_speed": 12,
+                "scroll_pause_seconds": 1,
+                // short name in two lines: first and last word ("Fire" / "Aspect"); a single word stays in one line,
+                // cut at the edge; false: one line ("F.Aspect")
+                "two_lines": true,
+                // all letters in capitals (FIRE / ASPECT)
+                "uppercase": false,
+                // the book's cover in a colour of its enchantment
+                "colors": true,
+                // short name: most letters per line (cut where the slot ends, even below the limit); 0 = as many as fit
+                "letters": 5,
+                // "center" or "left"
+                "align": "center",
+                // text size: 1 = normal, 0.5 = half
+                "label_size": 0.5,
+                "level_size": 0.5,
+                // a black outline around the text instead of the shadow, readable on every cover
+                "outline": true,
+                // text colours: normal ("cover" = a light shade of the cover colour, or e.g. "#FFFF55" for yellow),
+                // at the enchantment's highest level, and curses
+                "text_color": "cover",
+                "max_level_text_color": "#FFAA00",
+                "curse_text_color": "#FF5555",
+                // books with several enchantments: seconds for each (longer while a name scrolls)
+                "switch_seconds": 1.5,
+                // levels as I, II, III instead of 1, 2, 3
+                "roman_levels": false,
+                // every curse shows this text, and its book this cover colour
+                "curse_label": "Curse",
+                "curse_color": "#C0302A",
+                // own text or colour for an enchantment, e.g. "minecraft:fire_protection": "Fire|Prot" (| starts a new line) / "#FF8800"
+                "own_labels": {},
+                "own_colors": {}
               }
             }
             """;

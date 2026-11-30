@@ -3,6 +3,7 @@ package dev.xardas.nekoroqol.client;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.world.item.ItemStack;
 
 import dev.xardas.nekoroqol.Platform;
 
@@ -20,4 +21,7 @@ public interface ClientPlatform {
 
     /** NeoForge key modifiers (Ctrl+X vs X); always false on Fabric, which has no modifiers. */
     boolean modifierConflict(KeyMapping key, KeyMapping other);
+
+    /** The display name of the mod an item comes from ("Minecraft" for vanilla), as mods like Jade show it. */
+    String modName(ItemStack stack);
 }

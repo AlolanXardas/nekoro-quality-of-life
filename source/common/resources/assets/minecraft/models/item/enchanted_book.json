@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "nekoroqualityoflife:item/enchanted_book_cover",
+    "layer1": "nekoroqualityoflife:item/enchanted_book_details"
+  }
+}

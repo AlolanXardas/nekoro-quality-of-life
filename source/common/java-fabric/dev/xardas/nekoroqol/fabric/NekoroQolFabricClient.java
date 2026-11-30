@@ -8,10 +8,12 @@ import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents;
 import net.fabricmc.fabric.api.client.screen.v1.Screens;
 
 import dev.xardas.nekoroqol.client.CleanTooltips;
+import dev.xardas.nekoroqol.client.ShiftTooltips;
 import dev.xardas.nekoroqol.client.InventoryButtons;
 import dev.xardas.nekoroqol.client.InventoryMouse;
 import dev.xardas.nekoroqol.client.QolClient;
@@ -23,7 +25,10 @@ public final class NekoroQolFabricClient implements ClientModInitializer {
         QolClient.keyMappings().forEach(KeyBindingHelper::registerKeyBinding);
         ClientTickEvents.END_CLIENT_TICK.register(client -> QolClient.onTick());
         ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> QolClient.onLogin());
-        ItemTooltipCallback.EVENT.register((stack, context, flags, lines) -> CleanTooltips.onTooltip(stack, lines, flags));
+        ItemTooltipCallback.EVENT.register((stack, context, flags, lines) -> {
+            CleanTooltips.onTooltip(stack, lines, flags);
+            ShiftTooltips.apply(stack, lines);
+        });
 
         ScreenEvents.BEFORE_INIT.register((client, screen, width, height) -> QolClient.onScreenInitPre(screen));
         ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
@@ -36,6 +41,8 @@ public final class NekoroQolFabricClient implements ClientModInitializer {
             ScreenMouseEvents.allowMouseClick(screen).register((s, mouseX, mouseY, button) ->
                     !InventoryMouse.onPress(s, mouseX, mouseY, button));
             ScreenMouseEvents.afterMouseRelease(screen).register((s, mouseX, mouseY, button) -> InventoryMouse.onRelease());
+            ScreenKeyboardEvents.afterKeyPress(screen).register((s, key, scancode, modifiers) ->
+                    QolClient.onScreenKey(s, key, scancode));
         });
     }
 }

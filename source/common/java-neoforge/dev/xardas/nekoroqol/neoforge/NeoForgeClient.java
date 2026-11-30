@@ -9,8 +9,11 @@ import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
+import net.neoforged.neoforge.client.event.RenderTooltipEvent;
+import net.neoforged.bus.api.EventPriority;
 
 import dev.xardas.nekoroqol.client.CleanTooltips;
+import dev.xardas.nekoroqol.client.ShiftTooltips;
 import dev.xardas.nekoroqol.client.ControlsScreen;
 import dev.xardas.nekoroqol.client.DebugScreen;
 import dev.xardas.nekoroqol.client.InventoryButtons;
@@ -27,6 +30,16 @@ public final class NeoForgeClient {
         bus.addListener((ClientTickEvent.Post event) -> QolClient.onTick());
         bus.addListener((ClientPlayerNetworkEvent.LoggingIn event) -> QolClient.onLogin());
         bus.addListener((ItemTooltipEvent event) -> CleanTooltips.onTooltip(event.getItemStack(), event.getToolTip(), event.getFlags()));
+        // the finished tooltip, after every mod (Jade adds the mod name at the lowest priority of ItemTooltipEvent)
+        bus.addListener(EventPriority.LOWEST, (RenderTooltipEvent.GatherComponents event) -> {
+            if (!ShiftTooltips.active() || event.getItemStack().isEmpty()) return;
+            var elements = event.getTooltipElements();
+            if (elements.size() < 2) return;
+            String modName = NeoForgeClientPlatform.modNameOf(event.getItemStack());
+            boolean removed = elements.subList(1, elements.size())
+                    .removeIf(e -> e.left().map(text -> ShiftTooltips.hidden(text, modName)).orElse(false));
+            if (removed) elements.add(com.mojang.datafixers.util.Either.left(ShiftTooltips.hint()));
+        });
         // last, so lines other mods add are already there
         bus.addListener(EventPriority.LOWEST, (CustomizeGuiOverlayEvent.DebugText event) -> {
             DebugScreen.edit(event.getLeft(), true);
@@ -47,5 +60,8 @@ public final class NeoForgeClient {
         bus.addListener((ScreenEvent.MouseDragged.Pre event) ->
                 InventoryMouse.onDrag(event.getScreen(), event.getMouseX(), event.getMouseY(), event.getMouseButton()));
         bus.addListener((ScreenEvent.MouseButtonReleased.Pre event) -> InventoryMouse.onRelease());
+        // Post: only keys the screen did not use (so typing in a search box never switches anything)
+        bus.addListener((ScreenEvent.KeyPressed.Post event) ->
+                QolClient.onScreenKey(event.getScreen(), event.getKeyCode(), event.getScanCode()));
     }
 }

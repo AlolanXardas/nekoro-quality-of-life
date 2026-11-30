@@ -4,6 +4,8 @@ import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 import dev.xardas.nekoroqol.client.ClientPlatform;
@@ -28,5 +30,16 @@ public final class NeoForgeClientPlatform implements ClientPlatform {
     @Override
     public boolean modifierConflict(KeyMapping key, KeyMapping other) {
         return other.hasKeyModifierConflict(key);
+    }
+
+    @Override
+    public String modName(ItemStack stack) {
+        return modNameOf(stack);
+    }
+
+    static String modNameOf(ItemStack stack) {
+        String id = stack.getItem().getCreatorModId(stack);
+        if (id == null) return "";
+        return ModList.get().getModContainerById(id).map(c -> c.getModInfo().getDisplayName()).orElse(id);
     }
 }

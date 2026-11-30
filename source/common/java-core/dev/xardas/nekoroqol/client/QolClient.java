@@ -52,6 +52,8 @@ public final class QolClient {
     static final KeyMapping LOCK_ROTATION = new KeyMapping("key.nekoroqualityoflife.lock_rotation", InputConstants.UNKNOWN.getValue(), CATEGORY);
     static final KeyMapping SWAP_HOTBAR = new KeyMapping("key.nekoroqualityoflife.swap_hotbar", InputConstants.UNKNOWN.getValue(), CATEGORY);
     static final KeyMapping FULL_DEBUG = new KeyMapping("key.nekoroqualityoflife.full_debug", InputConstants.UNKNOWN.getValue(), CATEGORY);
+    /** Works only in inventory screens (KeyMapping clicks only reach onTick without a screen, so it is checked there). */
+    static final KeyMapping BOOK_LABELS = new KeyMapping("key.nekoroqualityoflife.book_labels", InputConstants.UNKNOWN.getValue(), CATEGORY);
 
     /** While true, the mouse no longer turns the player left or right (looking up and down still works). */
     public static boolean rotationLocked;
@@ -70,7 +72,21 @@ public final class QolClient {
         keys.add(LOCK_ROTATION);
         keys.add(SWAP_HOTBAR);
         keys.add(FULL_DEBUG);
+        keys.add(BOOK_LABELS);
         return keys;
+    }
+
+    /**
+     * A key pressed in a screen and not used by it. Only inventory screens react, and never while a text box is
+     * being typed in. Returns true when the key was used.
+     */
+    public static boolean onScreenKey(Screen screen, int keyCode, int scanCode) {
+        if (!(screen instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?>)) return false;
+        if (screen.getFocused() instanceof net.minecraft.client.gui.components.EditBox) return false;
+        if (BOOK_LABELS.isUnbound() || !BOOK_LABELS.matches(keyCode, scanCode)) return false;
+        if (!QolConfig.get().bookLabels) return false;
+        BookLabels.nextMode();
+        return true;
     }
 
     /** Joining a world or server. */

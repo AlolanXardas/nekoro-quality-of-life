@@ -11,9 +11,12 @@
     "client.AbstractContainerScreenAccessor",
     "client.ClientRecipeBookMixin",
     "client.EntityTurnMixin",
+    "client.GuiGraphicsBookMixin",
     "client.ImageButtonAccessor",
+    "client.ItemColorsMixin",
     "client.KeyBindsScreenAccessor",
     "client.OptionsMixin",
+    "client.SodiumBrightnessMixin",
     "client.ToastComponentMixin",
     "client.WindowMixin",
     "client.WorldOpenFlowsMixin"
