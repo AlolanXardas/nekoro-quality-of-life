@@ -281,7 +281,7 @@ public final class BookLabels {
         if (holder.is(EnchantmentTags.CURSE)) return config.bookCurseColor;
         Integer known = DEFAULT_COLORS.get(key);
         if (known != null) return known;
-        // other mods' enchantments: a steady colour from the id
+        // other mods' enchantments: a steady color from the id
         float hue = ((key.hashCode() * 0.618034f) % 1f + 1f) % 1f;
         return Mth.hsvToRgb(hue, 0.65f, 0.95f) & 0xFFFFFF;
     }

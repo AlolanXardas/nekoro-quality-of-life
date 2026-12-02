@@ -52,6 +52,7 @@ public final class QolClient {
     static final KeyMapping LOCK_ROTATION = new KeyMapping("key.nekoroqualityoflife.lock_rotation", InputConstants.UNKNOWN.getValue(), CATEGORY);
     static final KeyMapping SWAP_HOTBAR = new KeyMapping("key.nekoroqualityoflife.swap_hotbar", InputConstants.UNKNOWN.getValue(), CATEGORY);
     static final KeyMapping FULL_DEBUG = new KeyMapping("key.nekoroqualityoflife.full_debug", InputConstants.UNKNOWN.getValue(), CATEGORY);
+    static final KeyMapping ZOOM = new KeyMapping("key.nekoroqualityoflife.zoom", InputConstants.UNKNOWN.getValue(), CATEGORY);
     /** Works only in inventory screens (KeyMapping clicks only reach onTick without a screen, so it is checked there). */
     static final KeyMapping BOOK_LABELS = new KeyMapping("key.nekoroqualityoflife.book_labels", InputConstants.UNKNOWN.getValue(), CATEGORY);
 
@@ -73,6 +74,7 @@ public final class QolClient {
         keys.add(SWAP_HOTBAR);
         keys.add(FULL_DEBUG);
         keys.add(BOOK_LABELS);
+        keys.add(ZOOM);
         return keys;
     }
 
@@ -116,6 +118,7 @@ public final class QolClient {
             if (cfg.shortDebugScreen) DebugScreen.toggleFull(mc);
         }
         DebugScreen.onTick(mc);
+        Zoom.tick(mc, ZOOM);
         while (AUTO_WALK.consumeClick()) {
             autoWalking = !autoWalking;
             forwardWasDown = physicallyDown(mc.options.keyUp);

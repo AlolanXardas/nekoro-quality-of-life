@@ -36,6 +36,7 @@
   "key.nekoroqualityoflife.toggle_thorns": "Toggle Thorns",
   "key.nekoroqualityoflife.full_debug": "Full debug screen (F3)",
   "key.nekoroqualityoflife.book_labels": "Enchanted book labels (in inventory)",
+  "key.nekoroqualityoflife.zoom": "Zoom (hold)",
   "message.nekoroqualityoflife.book_labels": "Book labels: %s",
   "message.nekoroqualityoflife.book_labels.colored": "Colored",
   "message.nekoroqualityoflife.book_labels.white": "White",

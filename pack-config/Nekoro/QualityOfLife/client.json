@@ -33,6 +33,10 @@
   // the highest value of the Brightness slider in Video Settings, in percent (vanilla: 100).
   // At 1200 everything is lit as if by full light, also in caves at night.
   "brightness_max": 1200,
+  // Zoom while the "Zoom (hold)" key in Controls is held. factor: how many times closer (1.5 to 50);
+  // scroll: the mouse wheel zooms further in or out while zooming; smooth_camera: the slow, smooth
+  // camera of the vanilla Cinematic Camera key while zooming.
+  "zoom": { "enabled": true, "factor": 4, "scroll": true, "smooth_camera": false },
   // F3 shows only FPS, coordinates, direction, biome, day and time, and light. A key in Controls
   // ("Nekoro Quality of Life") switches to the full F3 screen, coloured so the useful lines stand out.
   "short_debug_screen": true,

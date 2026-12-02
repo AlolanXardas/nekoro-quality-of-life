@@ -39,6 +39,8 @@ public final class QolConfig {
     public final boolean fasterLadders;
     public final double ladderSpeed;
     public final int brightnessMax;
+    public final boolean zoom, zoomScroll, zoomSmoothCamera;
+    public final double zoomFactor;
     public final boolean shortDebugScreen;
     public final boolean borderlessFullscreen;
     public final boolean betterControls;
@@ -107,6 +109,11 @@ public final class QolConfig {
         fasterLadders = JsonFile.bool(client, "faster_ladders", true);
         ladderSpeed = Math.max(0.15, Math.min(1.0, JsonFile.number(client, "ladder_speed", 0.3)));
         brightnessMax = Math.max(100, Math.min(10000, JsonFile.integer(client, "brightness_max", 1200)));
+        JsonObject zoomObj = JsonFile.obj(client, "zoom");
+        zoom = JsonFile.bool(zoomObj, "enabled", true);
+        zoomFactor = Math.max(1.5, Math.min(50, JsonFile.number(zoomObj, "factor", 4)));
+        zoomScroll = JsonFile.bool(zoomObj, "scroll", true);
+        zoomSmoothCamera = JsonFile.bool(zoomObj, "smooth_camera", false);
         shortDebugScreen = JsonFile.bool(client, "short_debug_screen", true);
         borderlessFullscreen = JsonFile.bool(client, "borderless_fullscreen", true);
         betterControls = JsonFile.bool(client, "better_controls", true);
@@ -266,8 +273,12 @@ public final class QolConfig {
               // the highest value of the Brightness slider in Video Settings, in percent (vanilla: 100).
               // At 1200 everything is lit as if by full light, also in caves at night.
               "brightness_max": 1200,
+              // Zoom while the "Zoom (hold)" key in Controls is held. factor: how many times closer (1.5 to 50);
+              // scroll: the mouse wheel zooms further in or out while zooming; smooth_camera: the slow, smooth
+              // camera of the vanilla Cinematic Camera key while zooming.
+              "zoom": { "enabled": true, "factor": 4, "scroll": true, "smooth_camera": false },
               // F3 shows only FPS, coordinates, direction, biome, day and time, and light. A key in Controls
-              // ("Nekoro Quality of Life") switches to the full F3 screen, coloured so the useful lines stand out.
+              // ("Nekoro Quality of Life") switches to the full F3 screen, colored so the useful lines stand out.
               "short_debug_screen": true,
               // fullscreen as a borderless window over the whole monitor: alt-tab and a second monitor work
               // without the game minimizing or the screen going black
@@ -298,16 +309,16 @@ public final class QolConfig {
                 "space_click_moves_all": true
               },
               "tooltips": {
-                // enchantments listed under an "Enchantments:" line, coloured: curses, normal, and at max level or higher.
-                // Colours: black, dark_blue, dark_green, dark_aqua, dark_red, dark_purple, gold, gray, dark_gray, blue,
-                // green, aqua, red, light_purple, yellow, white, or a hex colour like "#FF8800"
+                // enchantments listed under an "Enchantments:" line, colored: curses, normal, and at max level or higher.
+                // Colors: black, dark_blue, dark_green, dark_aqua, dark_red, dark_purple, gold, gray, dark_gray, blue,
+                // green, aqua, red, light_purple, yellow, white, or a hex color like "#FF8800"
                 "enchantments": true,
                 "curse_color": "red",
                 "enchantment_color": "green",
                 "max_level_color": "gold",
-                // "Durability: 120 / 250" on every item that can break, coloured from green to red
+                // "Durability: 120 / 250" on every item that can break, colored from green to red
                 "durability": true,
-                // dyed items show their colour instead of just "Dyed"
+                // dyed items show their color instead of just "Dyed"
                 "dye_color": true,
                 // without Shift, the tooltip hides the mod's name, creative tab names and the lines below; Shift shows everything
                 "shift_for_more": true,
@@ -331,7 +342,7 @@ public final class QolConfig {
                 "two_lines": true,
                 // all letters in capitals (FIRE / ASPECT)
                 "uppercase": false,
-                // the book's cover in a colour of its enchantment
+                // the book's cover in a color of its enchantment
                 "colors": true,
                 // short name: most letters per line (cut where the slot ends, even below the limit); 0 = as many as fit
                 "letters": 5,
@@ -342,7 +353,7 @@ public final class QolConfig {
                 "level_size": 0.5,
                 // a black outline around the text instead of the shadow, readable on every cover
                 "outline": true,
-                // text colours: normal ("cover" = a light shade of the cover colour, or e.g. "#FFFF55" for yellow),
+                // text colors: normal ("cover" = a light shade of the cover color, or e.g. "#FFFF55" for yellow),
                 // at the enchantment's highest level, and curses
                 "text_color": "cover",
                 "max_level_text_color": "#FFAA00",
@@ -351,10 +362,10 @@ public final class QolConfig {
                 "switch_seconds": 1.5,
                 // levels as I, II, III instead of 1, 2, 3
                 "roman_levels": false,
-                // every curse shows this text, and its book this cover colour
+                // every curse shows this text, and its book this cover color
                 "curse_label": "Curse",
                 "curse_color": "#C0302A",
-                // own text or colour for an enchantment, e.g. "minecraft:fire_protection": "Fire|Prot" (| starts a new line) / "#FF8800"
+                // own text or color for an enchantment, e.g. "minecraft:fire_protection": "Fire|Prot" (| starts a new line) / "#FF8800"
                 "own_labels": {},
                 "own_colors": {}
               }
