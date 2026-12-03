@@ -119,21 +119,49 @@ public final class QolClient {
         }
         DebugScreen.onTick(mc);
         Zoom.tick(mc, ZOOM);
-        while (AUTO_WALK.consumeClick()) {
-            autoWalking = !autoWalking;
-            forwardWasDown = physicallyDown(mc.options.keyUp);
-            if (!autoWalking) mc.options.keyUp.setDown(forwardWasDown);
-        }
-        while (LOCK_ROTATION.consumeClick()) {
-            rotationLocked = !rotationLocked;
-            // snap to the nearest of the 8 directions, so walking forward follows an axis or an exact diagonal
-            if (rotationLocked) player.setYRot(Math.round(player.getYRot() / 45F) * 45F);
-            player.displayClientMessage(Component.translatable(rotationLocked ? "message.nekoroqualityoflife.rotation_locked"
-                    : "message.nekoroqualityoflife.rotation_unlocked"), true);
-        }
+        while (AUTO_WALK.consumeClick()) toggleAutoWalk();
+        while (LOCK_ROTATION.consumeClick()) toggleRotationLock();
         if (autoWalking) autoWalk(mc);
 
         if (cfg.noCreativeDrift && player.getAbilities().flying && !player.isFallFlying()) stopDrift(mc, player);
+    }
+
+    static boolean autoWalking() {
+        return autoWalking;
+    }
+
+    /** The auto walk key, or its switch in the Nekoro settings screen. */
+    static void toggleAutoWalk() {
+        Minecraft mc = Minecraft.getInstance();
+        autoWalking = !autoWalking;
+        forwardWasDown = physicallyDown(mc.options.keyUp);
+        if (!autoWalking) mc.options.keyUp.setDown(forwardWasDown);
+    }
+
+    /** The direction lock key, or its switch in the Nekoro settings screen. */
+    static void toggleRotationLock() {
+        LocalPlayer player = Minecraft.getInstance().player;
+        if (player == null) return;
+        rotationLocked = !rotationLocked;
+        // snap to the nearest of the 8 directions, so walking forward follows an axis or an exact diagonal
+        if (rotationLocked) player.setYRot(Math.round(player.getYRot() / 45F) * 45F);
+        player.displayClientMessage(Component.translatable(rotationLocked ? "message.nekoroqualityoflife.rotation_locked"
+                : "message.nekoroqualityoflife.rotation_unlocked"), true);
+    }
+
+    /** Escape: auto walk off, looking direction free again. */
+    static void stopMovementHelpers() {
+        Minecraft mc = Minecraft.getInstance();
+        if (autoWalking) {
+            autoWalking = false;
+            mc.options.keyUp.setDown(physicallyDown(mc.options.keyUp));
+        }
+        if (rotationLocked) {
+            rotationLocked = false;
+            if (mc.player != null) {
+                mc.player.displayClientMessage(Component.translatable("message.nekoroqualityoflife.rotation_unlocked"), true);
+            }
+        }
     }
 
     /** Walks forward until the key is pressed again, or the player presses forward or back himself. */
@@ -191,6 +219,8 @@ public final class QolClient {
 
     /** With the recipe book hidden, screens always open with it closed, so their layout stays centered. */
     public static void onScreenInitPre(Screen screen) {
+        // Escape (the pause menu) stops auto walk and unlocks the looking direction
+        if (screen instanceof net.minecraft.client.gui.screens.PauseScreen) stopMovementHelpers();
         LocalPlayer player = Minecraft.getInstance().player;
         if (!QolConfig.get().hideRecipeBook || player == null || !(screen instanceof RecipeUpdateListener)) return;
         for (RecipeBookType type : RecipeBookType.values()) player.getRecipeBook().setOpen(type, false);

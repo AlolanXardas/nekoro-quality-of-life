@@ -54,5 +54,21 @@
   "controls.nekoroqualityoflife.show.conflicts": "Show: Conflicts",
   "controls.nekoroqualityoflife.show.changed": "Show: Changed",
   "controls.nekoroqualityoflife.all_categories": "All categories",
-  "controls.nekoroqualityoflife.category.tooltip": "Left click or scroll down: next category\nRight click or scroll up: previous"
+  "controls.nekoroqualityoflife.category.tooltip": "Left click or scroll down: next category\nRight click or scroll up: previous",
+  "nekoroqualityoflife.settings.title": "Nekoro Settings",
+  "nekoroqualityoflife.settings.dot": "Nekoro Settings",
+  "nekoroqualityoflife.settings.close": "Close",
+  "nekoroqualityoflife.settings.auto_walk": "Auto walk: %s",
+  "nekoroqualityoflife.settings.lock_rotation": "Direction lock: %s",
+  "nekoroqualityoflife.settings.book_labels": "Book labels: %s",
+  "nekoroqualityoflife.settings.sort_button": "Sort button: %s",
+  "nekoroqualityoflife.settings.transfer_buttons": "Transfer buttons: %s",
+  "nekoroqualityoflife.settings.zoom": "Zoom: %s",
+  "nekoroqualityoflife.settings.faster_ladders": "Faster ladders: %s",
+  "nekoroqualityoflife.settings.no_creative_drift": "No creative drift: %s",
+  "nekoroqualityoflife.settings.hide_advancements": "Hide advancement popups: %s",
+  "nekoroqualityoflife.settings.food_frames": "Food frames: %s",
+  "nekoroqualityoflife.settings.row.movement": "Movement",
+  "nekoroqualityoflife.settings.row.inventory": "Inventory",
+  "nekoroqualityoflife.settings.row.view": "View"
 }

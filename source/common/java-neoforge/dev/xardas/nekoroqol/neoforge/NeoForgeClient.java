@@ -54,6 +54,13 @@ public final class NeoForgeClient {
         bus.addListener((ScreenEvent.MouseScrolled.Pre event) -> {
             if (InventoryMouse.onScroll(event.getScreen(), event.getMouseX(), event.getMouseY(), event.getScrollDeltaY())) event.setCanceled(true);
         });
+        bus.addListener((ScreenEvent.Render.Post event) -> dev.xardas.nekoroqol.client.SettingsDot.render(event.getScreen(),
+                event.getGuiGraphics(), event.getMouseX(), event.getMouseY()));
+        bus.addListener((ScreenEvent.MouseButtonPressed.Pre event) -> {
+            if (dev.xardas.nekoroqol.client.SettingsDot.click(event.getScreen(), event.getMouseX(), event.getMouseY(), event.getButton())) {
+                event.setCanceled(true);
+            }
+        });
         bus.addListener((ScreenEvent.MouseButtonPressed.Pre event) -> {
             if (InventoryMouse.onPress(event.getScreen(), event.getMouseX(), event.getMouseY(), event.getButton())) event.setCanceled(true);
         });

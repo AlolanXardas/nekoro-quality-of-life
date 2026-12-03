@@ -17,6 +17,8 @@ public interface Platform {
 
     Path configDir();
 
+    boolean isModLoaded(String modId);
+
     /** Other mods may stop an XP pickup (NeoForge has an event for it); true where nothing can. */
     boolean allowXpPickup(Player player, ExperienceOrb orb);
 }

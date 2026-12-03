@@ -94,6 +94,10 @@ public final class BookLabels {
         return mode;
     }
 
+    static String modeId() {
+        return mode().id;
+    }
+
     /** Colored → white (gold at max level) → hidden → colored; shows the new mode above the hotbar. */
     static void nextMode() {
         mode = Mode.values()[(mode().ordinal() + 1) % Mode.values().length];

@@ -12,6 +12,11 @@ import dev.xardas.nekoroqol.Platform;
 
 public final class NeoForgePlatform implements Platform {
     @Override
+    public boolean isModLoaded(String modId) {
+        return net.neoforged.fml.ModList.get().isLoaded(modId);
+    }
+
+    @Override
     public Path configDir() {
         return FMLPaths.CONFIGDIR.get();
     }
