@@ -32,3 +32,10 @@ Small quality of life changes in config files: switch single enchantments on and
 
 [[accessTransformers]]
     file = "META-INF/accesstransformer.cfg"
+
+[[dependencies.nekoroqualityoflife]]
+    modId = "nekorolibrary"
+    type = "required"
+    versionRange = "[1,)"
+    ordering = "NONE"
+    side = "BOTH"

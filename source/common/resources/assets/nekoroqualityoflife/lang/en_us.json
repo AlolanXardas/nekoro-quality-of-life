@@ -56,7 +56,6 @@
   "controls.nekoroqualityoflife.all_categories": "All categories",
   "controls.nekoroqualityoflife.category.tooltip": "Left click or scroll down: next category\nRight click or scroll up: previous",
   "nekoroqualityoflife.settings.title": "Nekoro Settings",
-  "nekoroqualityoflife.settings.dot": "Nekoro Settings",
   "nekoroqualityoflife.settings.close": "Close",
   "nekoroqualityoflife.settings.auto_walk": "Auto walk: %s",
   "nekoroqualityoflife.settings.lock_rotation": "Direction lock: %s",
@@ -70,5 +69,10 @@
   "nekoroqualityoflife.settings.food_frames": "Food frames: %s",
   "nekoroqualityoflife.settings.row.movement": "Movement",
   "nekoroqualityoflife.settings.row.inventory": "Inventory",
-  "nekoroqualityoflife.settings.row.view": "View"
+  "nekoroqualityoflife.settings.row.view": "View",
+  "nekoroqualityoflife.settings.header": "Switches of the Nekoro mods",
+  "nekoroqualityoflife.settings.menu_dots": "Menu dots: %s",
+  "nekoroqualityoflife.settings.menu_dots.one": "One",
+  "nekoroqualityoflife.settings.menu_dots.alerts": "Alerts",
+  "nekoroqualityoflife.settings.menu_dots.all": "Every menu"
 }

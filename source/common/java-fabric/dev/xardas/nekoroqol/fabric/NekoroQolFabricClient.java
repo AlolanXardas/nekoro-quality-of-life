@@ -22,6 +22,7 @@ import dev.xardas.nekoroqol.client.QolClient;
 public final class NekoroQolFabricClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
+        dev.xardas.nekoroqol.api.QolClientApi.register();
         QolClient.keyMappings().forEach(KeyBindingHelper::registerKeyBinding);
         ClientTickEvents.END_CLIENT_TICK.register(client -> QolClient.onTick());
         ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> QolClient.onLogin());
@@ -38,10 +39,6 @@ public final class NekoroQolFabricClient implements ClientModInitializer {
             // per-screen events; Fabric starts them fresh every time a screen is set up
             ScreenMouseEvents.allowMouseScroll(screen).register((s, mouseX, mouseY, scrollX, scrollY) ->
                     !InventoryMouse.onScroll(s, mouseX, mouseY, scrollY));
-            ScreenEvents.afterRender(screen).register((s, graphics, mouseX, mouseY, delta) ->
-                    dev.xardas.nekoroqol.client.SettingsDot.render(s, graphics, mouseX, mouseY));
-            ScreenMouseEvents.allowMouseClick(screen).register((s, mouseX, mouseY, button) ->
-                    !dev.xardas.nekoroqol.client.SettingsDot.click(s, mouseX, mouseY, button));
             ScreenMouseEvents.allowMouseClick(screen).register((s, mouseX, mouseY, button) ->
                     !InventoryMouse.onPress(s, mouseX, mouseY, button));
             ScreenMouseEvents.afterMouseRelease(screen).register((s, mouseX, mouseY, button) -> InventoryMouse.onRelease());

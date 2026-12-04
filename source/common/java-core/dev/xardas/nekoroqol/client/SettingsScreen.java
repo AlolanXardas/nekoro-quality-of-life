@@ -1,5 +1,9 @@
 package dev.xardas.nekoroqol.client;
 
+import dev.xardas.nekorolibrary.client.FlatButton;
+import dev.xardas.nekorolibrary.client.NekoroMenu;
+import dev.xardas.nekorolibrary.client.NekoroMenus;
+
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
@@ -18,57 +22,56 @@ import dev.xardas.nekoroqol.Platform;
 import dev.xardas.nekoroqol.QolConfig;
 
 /**
- * Switches of the Nekoro mods in one place, opened by the settings dot in the inventory. Grouped by kind (movement,
+ * Switches of the Nekoro mods in one place (the Settings menu of the Nekoro frame), opened by the settings dot. Grouped by kind (movement,
  * inventory, view), not by mod; each switch
  * a square icon button whose tooltip says what it is and whether it is on. Switches from client.json are written
  * back into that file.
  */
-public final class SettingsScreen extends Screen {
-    private static final int SIZE = 20, STEP = 22, COLUMNS = 9, LABEL_H = 12, ROW_GAP = 10, TOP = 30;
+public final class SettingsScreen extends NekoroMenu implements NekoroMenu.Root {
+    private static final int SIZE = 20, STEP = 22, COLUMNS = 9, LABEL_H = 12, ROW_GAP = 10;
 
     /** One switch: name (for the tooltip), icon, whether it is on (null for switches with more states), and what a click does. */
     private record Switch(String key, ItemStack icon, BooleanSupplier on, Supplier<Component> state, Runnable click) { }
 
     private record Row(Component name, List<Switch> switches) { }
 
-    private final Screen parent;
     private final List<Row> rows = new ArrayList<>();
     private final List<FlatButton> buttons = new ArrayList<>();
     private final List<Switch> buttonSwitches = new ArrayList<>();
+    /** Each button's place in the content, before scrolling. */
+    private final List<int[]> places = new ArrayList<>();
 
-    SettingsScreen(Screen parent) {
-        super(Component.translatable("nekoroqualityoflife.settings.title"));
-        this.parent = parent;
+    public SettingsScreen(Screen parent) {
+        super(Component.translatable("nekoroqualityoflife.settings.title"), "settings", parent);
     }
+
 
     @Override
-    public boolean isPauseScreen() {
-        return false;
-    }
-
-    @Override
-    public void onClose() {
-        minecraft.setScreen(parent);
-    }
-
-    /** Each mod's name above its switches, like the headings of the other Nekoro screens. */
-    private int contentWidth() {
-        return COLUMNS * STEP - 2;
+    protected Component header() {
+        return Component.translatable("nekoroqualityoflife.settings.header");
     }
 
     private static int rowHeight(Row row) {
         return LABEL_H + Math.max(1, (row.switches().size() + COLUMNS - 1) / COLUMNS) * STEP + ROW_GAP;
     }
 
-    private int left() {
-        return (width - contentWidth()) / 2;
+    private int columns() {
+        return Math.max(1, Math.min(COLUMNS, (contentWidth() + 2) / STEP));
     }
 
     @Override
-    protected void init() {
+    protected int contentHeight() {
+        int h = 0;
+        for (Row row : rows) h += LABEL_H + Math.max(1, (row.switches().size() + columns() - 1) / columns()) * STEP + ROW_GAP;
+        return h - ROW_GAP;
+    }
+
+    @Override
+    protected void initMenu() {
         rows.clear();
         buttons.clear();
         buttonSwitches.clear();
+        places.clear();
         // grouped by what they are about, not by mod: other Nekoro mods add their switches to these groups
         List<Switch> inventory = new ArrayList<>(inventorySwitches());
         inventory.addAll(vitalsSwitches());
@@ -76,26 +79,35 @@ public final class SettingsScreen extends Screen {
         rows.add(new Row(Component.translatable("nekoroqualityoflife.settings.row.inventory"), inventory));
         rows.add(new Row(Component.translatable("nekoroqualityoflife.settings.row.view"), viewSwitches()));
 
-        int right = left() + contentWidth();
-        addRenderableWidget(FlatButton.symbol(FlatButton.fromRight(right, 0, SIZE), 4, SIZE, "X",
-                Component.translatable("nekoroqualityoflife.settings.close"), b -> onClose()));
-
-        int y = TOP;
+        int cols = columns(), y = 0;
         for (Row row : rows) {
             for (int i = 0; i < row.switches().size(); i++) {
                 Switch s = row.switches().get(i);
-                int x = left() + (i % COLUMNS) * STEP;
-                int by = y + LABEL_H + (i / COLUMNS) * STEP;
-                FlatButton button = addRenderableWidget(FlatButton.icon(x, by, SIZE, s.icon(), tooltip(s), b -> {
+                int x = (i % cols) * STEP, by = y + LABEL_H + (i / cols) * STEP;
+                FlatButton button = addRenderableWidget(FlatButton.icon(0, 0, SIZE, s.icon(), tooltip(s), b -> {
                     s.click().run();
                     refresh();
                 }));
                 buttons.add(button);
                 buttonSwitches.add(s);
+                places.add(new int[]{x, by});
             }
-            y += rowHeight(row);
+            y += LABEL_H + Math.max(1, (row.switches().size() + cols - 1) / cols) * STEP + ROW_GAP;
         }
+        scrolled();
         refresh();
+    }
+
+    /** Buttons follow the scrolled content; those outside it are hidden. */
+    @Override
+    protected void scrolled() {
+        for (int i = 0; i < buttons.size(); i++) {
+            FlatButton b = buttons.get(i);
+            int y = contentTop() + places.get(i)[1] - scroll;
+            b.setX(contentLeft() + places.get(i)[0]);
+            b.setY(y);
+            b.visible = y >= contentTop() - 2 && y + SIZE <= contentBottom() + 2;
+        }
     }
 
     /** Tooltips and green frames after a click. */
@@ -114,13 +126,11 @@ public final class SettingsScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-        super.render(g, mouseX, mouseY, partialTick);
-        g.drawCenteredString(font, title, width / 2, 10, 0xFFFFFF);
-        int y = TOP;
+    protected void renderContent(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+        int cols = columns(), y = contentTop() - scroll;
         for (Row row : rows) {
-            g.drawString(font, row.name(), left(), y, 0xC0C0C0);
-            y += rowHeight(row);
+            g.drawString(font, row.name(), contentLeft(), y, 0xC0C0C0);
+            y += LABEL_H + Math.max(1, (row.switches().size() + cols - 1) / cols) * STEP + ROW_GAP;
         }
     }
 
@@ -139,12 +149,27 @@ public final class SettingsScreen extends Screen {
 
     private static List<Switch> inventorySwitches() {
         List<Switch> out = new ArrayList<>();
-        out.add(new Switch("book_labels", new ItemStack(Items.ENCHANTED_BOOK), null,
+        out.add(new Switch("book_labels", labelBook(), null,
                 () -> Component.translatable("message.nekoroqualityoflife.book_labels." + BookLabels.modeId()),
                 BookLabels::nextMode));
         out.add(config("sort_button", Items.HOPPER, "inventory", "sort_button", () -> QolConfig.get().sortButton));
         out.add(config("transfer_buttons", Items.CHEST, "inventory", "transfer_buttons", () -> QolConfig.get().transferButtons));
+        // which inventory dots the Nekoro menus show (user, 2026-12-03)
+        out.add(new Switch("menu_dots", new ItemStack(Items.AMETHYST_SHARD), null,
+                () -> Component.translatable("nekoroqualityoflife.settings.menu_dots." + NekoroMenus.dotMode()),
+                () -> NekoroMenus.setDotMode(NekoroMenus.nextDotMode())));
         return out;
+    }
+
+    /** An enchanted book with one enchantment, so the switch shows the book labels as they look now (user, 2026-12-03). */
+    private static ItemStack labelBook() {
+        var level = net.minecraft.client.Minecraft.getInstance().level;
+        if (level == null) return new ItemStack(Items.ENCHANTED_BOOK);
+        var mending = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT)
+                .get(net.minecraft.world.item.enchantment.Enchantments.MENDING);
+        if (mending.isEmpty()) return new ItemStack(Items.ENCHANTED_BOOK);
+        return net.minecraft.world.item.EnchantedBookItem.createForEnchantment(
+                new net.minecraft.world.item.enchantment.EnchantmentInstance(mending.get(), 1));
     }
 
     private static List<Switch> viewSwitches() {

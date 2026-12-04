@@ -25,6 +25,7 @@ public final class NeoForgeClient {
     private NeoForgeClient() { }
 
     public static void init(IEventBus modBus) {
+        dev.xardas.nekoroqol.api.QolClientApi.register();
         modBus.addListener((RegisterKeyMappingsEvent event) -> QolClient.keyMappings().forEach(event::register));
         IEventBus bus = NeoForge.EVENT_BUS;
         bus.addListener((ClientTickEvent.Post event) -> QolClient.onTick());
@@ -53,13 +54,6 @@ public final class NeoForgeClient {
         bus.addListener((ScreenEvent.Opening event) -> event.setNewScreen(ControlsScreen.replace(event.getCurrentScreen(), event.getNewScreen())));
         bus.addListener((ScreenEvent.MouseScrolled.Pre event) -> {
             if (InventoryMouse.onScroll(event.getScreen(), event.getMouseX(), event.getMouseY(), event.getScrollDeltaY())) event.setCanceled(true);
-        });
-        bus.addListener((ScreenEvent.Render.Post event) -> dev.xardas.nekoroqol.client.SettingsDot.render(event.getScreen(),
-                event.getGuiGraphics(), event.getMouseX(), event.getMouseY()));
-        bus.addListener((ScreenEvent.MouseButtonPressed.Pre event) -> {
-            if (dev.xardas.nekoroqol.client.SettingsDot.click(event.getScreen(), event.getMouseX(), event.getMouseY(), event.getButton())) {
-                event.setCanceled(true);
-            }
         });
         bus.addListener((ScreenEvent.MouseButtonPressed.Pre event) -> {
             if (InventoryMouse.onPress(event.getScreen(), event.getMouseX(), event.getMouseY(), event.getButton())) event.setCanceled(true);
